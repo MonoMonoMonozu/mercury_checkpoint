@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mercury Sentinel｜商標リスクチェッカー</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Noto+Sans+JP:wght@300;400;700&display=swap');
+
+  :root {
+    --bg: #0e0e12;
+    --surface: #17171e;
+    --border: #2a2a38;
+    --accent: #e8ff47;
+    --text: #f0f0f8;
+    --muted: #7070a0;
+    --red: #ff4757;
+    --yellow: #ffd32a;
+    --green: #2ed573;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px 80px;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,255,71,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* ── HEADER ── */
+  header { text-align: center; margin-bottom: 40px; }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    color: var(--accent);
+    display: flex; align-items: center; gap: 12px; justify-content: center;
+    letter-spacing: -0.02em;
+  }
+
+  .tagline { font-size: 0.82rem; color: var(--muted); margin-top: 8px; letter-spacing: 0.08em; }
+
+  /* ── API KEY SECTION ── */
+  .apikey-wrap {
+    width: 100%; max-width: 540px;
+    margin-bottom: 20px;
+  }
+
+  .apikey-toggle {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.78rem; color: var(--muted);
+    cursor: pointer; user-select: none;
+    margin-bottom: 8px;
+  }
+
+  .apikey-toggle:hover { color: var(--text); }
+
+  .apikey-toggle svg { transition: transform 0.2s; }
+  .apikey-toggle.open svg { transform: rotate(90deg); }
+
+  .apikey-box {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    animation: fadeDown 0.2s ease;
+  }
+
+  .apikey-box.open { display: block; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .apikey-label {
+    font-size: 0.7rem; letter-spacing: 0.1em; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 8px; display: block;
+  }
+
+  .apikey-row { display: flex; gap: 8px; }
+
+  input[type="password"], input[type="text"].apikey-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-size: 0.88rem;
+    font-family: monospace;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="password"]:focus, input[type="text"].apikey-input:focus {
+    border-color: var(--accent);
+  }
+
+  .btn-save {
+    background: rgba(232,255,71,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(232,255,71,0.3);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.82rem;
+    cursor: pointer; transition: background 0.15s; white-space: nowrap;
+  }
+
+  .btn-save:hover { background: rgba(232,255,71,0.2); }
+
+  .apikey-status {
+    font-size: 0.72rem; margin-top: 8px;
+    display: none;
+  }
+
+  .apikey-status.ok  { color: var(--green); display: block; }
+  .apikey-status.err { color: var(--red);   display: block; }
+
+  .apikey-note {
+    font-size: 0.7rem; color: var(--muted);
+    margin-top: 10px; line-height: 1.6;
+  }
+
+  /* ── MAIN CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%; max-width: 540px;
+  }
+
+  .input-label {
+    font-size: 0.72rem; letter-spacing: 0.1em; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 8px; display: block;
+  }
+
+  .input-row { display: flex; gap: 10px; }
+
+  input[type="text"]#nameInput {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    color: var(--text);
+    font-size: 1.05rem;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    outline: none; transition: border-color 0.2s;
+  }
+
+  input[type="text"]#nameInput:focus { border-color: var(--accent); }
+  input[type="text"]#nameInput::placeholder { color: var(--muted); font-weight: 400; font-family: 'Noto Sans JP', sans-serif; }
+
+  .btn-check {
+    background: var(--accent); color: #0e0e12;
+    border: none; border-radius: 10px;
+    padding: 13px 20px;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.9rem;
+    cursor: pointer; transition: transform 0.15s, opacity 0.15s; white-space: nowrap;
+  }
+
+  .btn-check:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-check:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── LOADING ── */
+  .loading { display: none; text-align: center; padding: 28px 0; color: var(--muted); font-size: 0.88rem; }
+  .loading.active { display: block; }
+  .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--border); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── RESULT ── */
+  .result { display: none; margin-top: 22px; animation: fadeUp 0.4s ease; }
+  .result.active { display: block; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  .result-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; margin-bottom: 10px; }
+
+  .risk-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 99px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; margin-bottom: 14px;
+  }
+  .risk-high { background: rgba(255,71,87,0.15); color: var(--red); border: 1px solid rgba(255,71,87,0.3); }
+  .risk-mid  { background: rgba(255,211,42,0.12); color: var(--yellow); border: 1px solid rgba(255,211,42,0.3); }
+  .risk-low  { background: rgba(46,213,115,0.12); color: var(--green); border: 1px solid rgba(46,213,115,0.3); }
+
+  .result-section { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+  .result-section-title { font-size: 0.68rem; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .result-section p { font-size: 0.88rem; line-height: 1.75; }
+
+  .alt-names { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+  .alt-tag {
+    background: rgba(232,255,71,0.08); border: 1px solid rgba(232,255,71,0.2);
+    color: var(--accent); padding: 4px 12px; border-radius: 6px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.88rem;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .alt-tag:hover { background: rgba(232,255,71,0.16); }
+
+  .error-msg {
+    background: rgba(255,71,87,0.1); border: 1px solid rgba(255,71,87,0.3);
+    color: var(--red); border-radius: 10px; padding: 12px; font-size: 0.86rem;
+    margin-top: 14px; display: none;
+  }
+  .error-msg.active { display: block; }
+
+  /* ── HISTORY ── */
+  .history { width: 100%; max-width: 540px; margin-top: 28px; }
+  .history-title { font-size: 0.7rem; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+  .history-list { display: flex; flex-wrap: wrap; gap: 7px; }
+  .history-item {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 7px; padding: 4px 11px; font-size: 0.82rem;
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .history-item:hover { border-color: var(--muted); }
+  .history-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  footer { margin-top: 56px; font-size: 0.72rem; color: var(--muted); text-align: center; line-height: 1.9; }
+  footer strong { color: #4a4a6a; }
+  footer a { color: var(--muted); text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg width="32" height="36" viewBox="0 0 30 34" fill="none">
+      <path d="M15 1L2 7v10c0 8 5.4 15.5 13 18 7.6-2.5 13-10 13-18V7L15 1z"
+        fill="rgba(232,255,71,0.12)" stroke="#e8ff47" stroke-width="1.5"/>
+      <circle cx="15" cy="17" r="4" fill="none" stroke="#e8ff47" stroke-width="1.2"/>
+      <line x1="15" y1="7"  x2="15" y2="11" stroke="#e8ff47" stroke-width="1.2"/>
+      <line x1="15" y1="23" x2="15" y2="27" stroke="#e8ff47" stroke-width="1.2"/>
+      <line x1="5"  y1="17" x2="9"  y2="17" stroke="#e8ff47" stroke-width="1.2"/>
+      <line x1="21" y1="17" x2="25" y2="17" stroke="#e8ff47" stroke-width="1.2"/>
+    </svg>
+    Mercury Sentinel
+  </div>
+  <p class="tagline">アプリ・キャラクター名の商標リスクチェッカー</p>
+</header>
+
+<!-- API KEY -->
+<div class="apikey-wrap">
+  <div class="apikey-toggle" id="apikeyToggle" onclick="toggleApiKey()">
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+      <path d="M3 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span id="apikeyToggleLabel">APIキーを設定する</span>
+  </div>
+  <div class="apikey-box" id="apikeyBox">
+    <label class="apikey-label">Anthropic APIキー</label>
+    <div class="apikey-row">
+      <input type="password" id="apikeyInput" placeholder="sk-ant-..." autocomplete="off">
+      <button class="btn-save" onclick="saveApiKey()">保存</button>
+    </div>
+    <div class="apikey-status" id="apikeyStatus"></div>
+    <p class="apikey-note">
+      キーはブラウザのlocalStorageに保存されます。外部に送信されません。<br>
+      取得：<a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a>
+    </p>
+  </div>
+</div>
+
+<!-- MAIN CARD -->
+<div class="card">
+  <label class="input-label">チェックしたい名前を入力</label>
+  <div class="input-row">
+    <input type="text" id="nameInput" placeholder="例：テトト、ゾルトラーク…" maxlength="40">
+    <button class="btn-check" id="checkBtn" onclick="checkName()">診断する</button>
+  </div>
+  <div class="loading" id="loading"><div class="spinner"></div><p>AIが調べています…</p></div>
+  <div class="error-msg" id="errorMsg"></div>
+  <div class="result" id="result">
+    <div class="result-name" id="resultName"></div>
+    <div id="riskBadge" class="risk-badge"></div>
+    <div class="result-section">
+      <div class="result-section-title">⚠️ 診断理由</div>
+      <p id="reason"></p>
+    </div>
+    <div class="result-section">
+      <div class="result-section-title">💡 代替名の提案</div>
+      <div class="alt-names" id="altNames"></div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="history" id="historySection" style="display:none">
+  <div class="history-title">履歴</div>
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<footer>
+  <strong>注意</strong>：この診断はAIによる参考情報です。<br>
+  正確な商標調査は<a href="https://www.j-platpat.inpit.go.jp/" target="_blank">特許庁 J-PlatPat</a> や弁理士にご相談ください。<br>
+  <strong>QuestQueries</strong> No.?? ｜ Mercury Sentinel
+</footer>
+
+<script>
+// ── API KEY ──
+let apiKey = localStorage.getItem('ms_apikey') || '';
+
+function toggleApiKey() {
+  const box   = document.getElementById('apikeyBox');
+  const toggle = document.getElementById('apikeyToggle');
+  const label  = document.getElementById('apikeyToggleLabel');
+  const isOpen = box.classList.toggle('open');
+  toggle.classList.toggle('open', isOpen);
+  if (isOpen && apiKey) {
+    document.getElementById('apikeyInput').value = apiKey;
+  }
+  label.textContent = isOpen ? 'APIキーを閉じる' : 'APIキーを設定する';
+}
+
+function saveApiKey() {
+  const val = document.getElementById('apikeyInput').value.trim();
+  const status = document.getElementById('apikeyStatus');
+  if (!val.startsWith('sk-ant-')) {
+    status.textContent = '⚠ 「sk-ant-」で始まるキーを入力してください';
+    status.className = 'apikey-status err';
+    return;
+  }
+  apiKey = val;
+  localStorage.setItem('ms_apikey', val);
+  status.textContent = '✓ 保存しました';
+  status.className = 'apikey-status ok';
+  document.getElementById('apikeyToggleLabel').textContent = '✓ APIキー設定済み';
+  setTimeout(() => {
+    document.getElementById('apikeyBox').classList.remove('open');
+    document.getElementById('apikeyToggle').classList.remove('open');
+    document.getElementById('apikeyToggleLabel').textContent = '✓ APIキー設定済み';
+  }, 1200);
+}
+
+// 起動時にキーがあればラベル更新
+if (apiKey) {
+  document.getElementById('apikeyToggleLabel').textContent = '✓ APIキー設定済み';
+}
+
+// ── HISTORY ──
+const hist = [];
+
+function dotColor(l) { return l==='high'?'var(--red)':l==='mid'?'var(--yellow)':'var(--green)'; }
+function riskClass(l){ return l==='high'?'risk-high':l==='mid'?'risk-mid':'risk-low'; }
+function riskLabel(l){ return l==='high'?'🔴 リスク高':l==='mid'?'🟡 要注意':'🟢 比較的安全'; }
+
+function addHistory(name, level) {
+  if (hist.find(h=>h.name===name)) return;
+  hist.unshift({name, level});
+  if (hist.length>8) hist.pop();
+  document.getElementById('historySection').style.display='block';
+  document.getElementById('historyList').innerHTML = hist.map(h=>
+    `<div class="history-item" onclick="fillAndCheck('${h.name}')">
+      <span class="history-dot" style="background:${dotColor(h.level)}"></span>${h.name}
+    </div>`
+  ).join('');
+}
+
+function fillAndCheck(name){
+  document.getElementById('nameInput').value = name;
+  checkName();
+}
+
+// ── LOADING / ERROR ──
+function setLoading(v){
+  document.getElementById('loading').classList.toggle('active', v);
+  document.getElementById('checkBtn').disabled = v;
+  if (v){
+    document.getElementById('result').classList.remove('active');
+    document.getElementById('errorMsg').classList.remove('active');
+  }
+}
+
+function showError(msg){
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.classList.add('active');
+}
+
+// ── CHECK ──
+async function checkName(){
+  const name = document.getElementById('nameInput').value.trim();
+  if (!name) return;
+
+  if (!apiKey) {
+    // APIキー未設定なら設定欄を開く
+    document.getElementById('apikeyBox').classList.add('open');
+    document.getElementById('apikeyToggle').classList.add('open');
+    document.getElementById('apikeyToggleLabel').textContent = 'APIキーを閉じる';
+    showError('先にAPIキーを設定してください');
+    return;
+  }
+
+  setLoading(true);
+
+  const prompt = `あなたはアプリ・サービス・キャラクター名の商標リスクアドバイザーです。
+名前「${name}」を診断してください。
+
+JSONのみ返してください。前後の説明・マークダウン不要：
+{"level":"high","reason":"2〜3文で理由","alternatives":["案1","案2","案3"]}
+
+level: high=有名作品・商標と同一or非常に近い / mid=一般語or類似の可能性 / low=造語でオリジナル性高い
+代替案は同語感の安全な造語を3つ。`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 800,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(()=>({error:{message:res.status}}));
+      if (res.status === 401) throw new Error('APIキーが無効です。設定を確認してください');
+      throw new Error(err.error?.message || 'APIエラー: ' + res.status);
+    }
+
+    const data = await res.json();
+    const raw  = data.content.map(i=>i.text||'').join('').trim();
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('レスポンスの解析に失敗しました');
+    const p = JSON.parse(match[0]);
+
+    document.getElementById('resultName').textContent = `「${name}」の診断結果`;
+    const badge = document.getElementById('riskBadge');
+    badge.className = 'risk-badge ' + riskClass(p.level);
+    badge.textContent = riskLabel(p.level);
+    document.getElementById('reason').textContent = p.reason;
+    document.getElementById('altNames').innerHTML = (p.alternatives||[]).map(a=>
+      `<span class="alt-tag" onclick="fillAndCheck('${a}')">${a}</span>`
+    ).join('');
+    document.getElementById('result').classList.add('active');
+    addHistory(name, p.level);
+
+  } catch(e) {
+    showError('エラー: ' + e.message);
+  }
+  setLoading(false);
+}
+
+document.getElementById('nameInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter') checkName();
+});
+</script>
+</body>
+</html>
