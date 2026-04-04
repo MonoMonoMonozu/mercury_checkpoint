@@ -444,10 +444,25 @@ footer a { color: var(--muted); text-decoration: underline; }
     <div class="result-divider"></div>
     <div class="result-name" id="resultName"></div>
     <div id="riskBadge" class="risk-badge"></div>
+    <!-- Step1: J-PLATPatリンク -->
     <div class="result-section">
-      <div class="result-section-title">◈ 鑑定理由</div>
-      <p id="reason"></p>
+      <div class="result-section-title">◈ Step 1 ｜ 特許庁データベースで確認（実データ）</div>
+      <p style="font-size:0.8rem;color:var(--muted);line-height:1.8;margin-bottom:10px">
+        商標登録の有無は特許庁の公式データベースで確認できます。下のボタンから検索結果を直接ご確認ください。
+      </p>
+      <div id="jplatpatLinks" style="display:flex;flex-wrap:wrap;gap:8px"></div>
     </div>
+
+    <!-- Step2: AI推測 -->
+    <div class="result-section">
+      <div class="result-section-title">◈ Step 2 ｜ AIによる推測（参考情報）</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+        <span style="background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.25);color:var(--accent);font-size:0.68rem;padding:2px 8px;border-radius:3px;font-family:'Noto Serif JP',serif;letter-spacing:0.08em">⚠ ここからはAIの推測です</span>
+      </div>
+      <p id="reason" style="font-size:0.86rem;line-height:1.85"></p>
+    </div>
+
+    <!-- 代替名 -->
     <div class="result-section">
       <div class="result-section-title">◈ 代替名の御提案</div>
       <div class="alt-list" id="altList"></div>
@@ -669,6 +684,21 @@ level基準: high=有名作品・商標と同一or非常に近い / mid=一般�
     showError('エラー: ' + e.message);
   }
   setLoading(false);
+}
+
+// J-PLATPatの表記バリエーション生成
+function makeVariants(name) {
+  const variants = [name];
+  // カタカナ→ひらがな変換
+  const hira = name.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  if (hira !== name) variants.push(hira);
+  // ひらがな→カタカナ変換
+  const kata = name.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  if (kata !== name && kata !== name) variants.push(kata);
+  // アルファベットは大文字・小文字
+  const upper = name.toUpperCase();
+  if (upper !== name) variants.push(upper);
+  return [...new Set(variants)].slice(0, 3);
 }
 
 document.getElementById('nameInput').addEventListener('keydown', e=>{
